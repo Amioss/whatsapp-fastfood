@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Commandes Fast-Food</title>
+<style>
+body{font-family:system-ui,-apple-system,Segoe UI,Roboto,Arial;margin:24px;}
+h1{margin:0 0 8px;}
+.muted{color:#666;margin:0 0 16px;}
+table{border-collapse:collapse;width:100%;}
+th,td{border:1px solid #e5e5e5;padding:10px;}
+th{background:#fafafa;text-align:left;}
+tr:nth-child(even){background:#fcfcfc;}
+.status{padding:2px 10px;border-radius:999px;background:#eee;display:inline-block;}
+button{padding:8px 12px;border:1px solid #ddd;border-radius:10px;background:#fff;cursor:pointer;}
+button[disabled]{opacity:.5;cursor:not-allowed;}
+.row-ready{background:#eaffea !important;}
+</style>
+</head>
+<body>
+<h1>📋 Commandes</h1>
+<p class="muted">Catalogue : <span id="catalog"></span></p>
+<table>
+<thead>
+<tr>
+<th>ID</th><th>Heure</th><th>Client</th><th>Plat</th><th>Sauce</th><th>Boissons</th><th>Type</th><th>Téléphone</th><th>Statut</th><th>Action</th>
+</tr>
+</thead>
+<tbody id="tbody"></tbody>
+</table>
+<script>
+async function fetchJSON(url, options){const res=await fetch(url, options);if(!res.ok)throw new Error(await res.text());return res.json();}
+async function load(){
+const [cmd, cat]=await Promise.all([fetchJSON("/api/commandes"),fetchJSON("/api/catalogue")]);
+document.getElementById("catalog").textContent=Object.entries(cat).map(([k,v])=>`${k}=${v}`).join(" | ");
+const tbody=document.getElementById("tbody");tbody.innerHTML="";
+cmd.slice().reverse().forEach(c=>{
+const tr=document.createElement("tr");
+if(c.status==="prête")tr.classList.add("row-ready");
+const date=new Date(c.timestamp);
+tr.innerHTML=`
+<td>${c.id}</td>
+<td>${date.toLocaleString()}</td>
+<td>${c.client}</td>
+<td>${c.plat||""}</td>
+<td>${c.sauce||""}</td>
+<td>${(c.boissons||[]).join(", ")}</td>
+<td>${c.type||""}</td>
+<td>${c.telephone||""}</td>
+<td><span class="status">${c.status}</span></td>
+<td><button ${c.status==="prête"?"disabled":""} onclick="markReady(${c.id})">Marquer comme prêt</button></td>
+`;
+tbody.appendChild(tr);
+});
+}
+async function markReady(id){try{await fetchJSON(`/api/commandes/${id}/ready`,{method:"POST"});await load();}catch(e){alert("Erreur: "+e.message);}}
+load();setInterval(load,2000);
+</script>
+</body>
+</html>

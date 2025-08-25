@@ -1,0 +1,13 @@
+{
+  "name": "whatsapp-fastfood-bot",
+  "version": "3.0.0",
+  "description": "POC WhatsApp fast-food multi-steps",
+  "main": "bot.js",
+  "type": "commonjs",
+  "scripts": { "start": "node bot.js" },
+  "dependencies": {
+    "@open-wa/wa-automate": "^4.55.4",
+    "express": "^4.19.2",
+    "qrcode-terminal": "^0.12.0"
+  }
+}

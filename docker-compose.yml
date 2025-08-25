@@ -1,0 +1,18 @@
+version: "3.9"
+
+services:
+  bot:
+    build: ./bot
+    container_name: whatsapp-fastfood-bot
+    restart: unless-stopped
+    environment:
+      - TZ=Africa/Algiers
+      - PORT=3000
+      - CHROME_PATH=/usr/bin/chromium
+    ports:
+      - "3000:3000"
+    volumes:
+      - ./data:/app/data
+      - ./bot/menu.json:/app/menu.json:ro
+    stdin_open: true
+    tty: true
